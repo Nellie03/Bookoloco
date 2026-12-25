@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="Images/icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookoloco</title>
+<meta name="description" content="Bookoloco: the official storefront for The Reread, a second-chance contemporary rom-com by Jenna Kamel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<div id="adminModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:1rem;">
+  <div style="background:#FFF8E2;color:#2b1b1e;max-width:640px;width:100%;border-radius:16px;padding:1.25rem;box-shadow:0 20px 50px rgba(0,0,0,.35);max-height:90vh;overflow:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+      <h3 style="margin:0;">Bookoloco Admin</h3>
+      <button id="adminClose" type="button" style="cursor:pointer;">✕</button>
+    </div>
+
+    <div id="adminLock" style="margin-top:1rem;">
+      <label for="adminPin" style="display:block;margin-bottom:.4rem;">Enter PIN</label>
+      <input id="adminPin" type="password" placeholder="PIN" style="padding:.55rem .75rem;border-radius:8px;border:1px solid #8c4a55;width:100%;max-width:240px;">
+      <button id="adminUnlock" type="button" style="padding:.55rem 1rem;border-radius:8px;cursor:pointer;margin-left:.4rem;">Unlock</button>
+      <p id="adminErr" style="color:#9e1b32;margin:.5rem 0 0;font-size:.9rem;"></p>
+    </div>
+
+    <div id="adminPanel" style="display:none;margin-top:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;">
+        <strong>Books Manager</strong>
+        <button id="bookAddBtn" type="button" style="padding:.45rem .85rem;border-radius:8px;cursor:pointer;font-weight:600;">+ Add Book</button>
+      </div>
+
+      <div id="bookListEditor" style="margin-top:.75rem;display:grid;gap:.75rem;"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem;">
+        <button id="adminSaveBooks" type="button" style="padding:.6rem 1rem;border-radius:8px;cursor:pointer;font-weight:600;">Save Books</button>
+        <button id="adminResetBooks" type="button" style="padding:.6rem 1rem;border-radius:8px;cursor:pointer;">Reset Books to Default</button>
+      </div>
+      <p id="adminStatus" style="margin:.6rem 0 0;font-size:.9rem;"></p>
+    </div>
+  </div>
+</div>
+<body id="top">
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a href="#top" class="brand" title="Bookoloco">Bookoloco</a>
+    <nav class="links">
+      <a href="#about">Author</a>
+      <a href="#books">Books</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#connect">Connect</a>
+    </nav>
+    <button class="cart-btn" data-act="open-cart" aria-label="Open cart">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+      <span class="badge" id="cartBadge">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <div class="hero-head">
+        <div class="hero-banner">
+          <img src="Images/banner.jpg" alt="The Reread banner">
+        </div>
+        <div class="cta-row">
+          <a href="#books" class="btn primary">Shop the book</a>
+          <a href="#reviews" class="btn ghost">Read reviews</a>
+        </div>
+      </div>
+
+      <div class="author" id="about">
+        <div class="author-text paper">
+          <span class="tape" aria-hidden="true"></span>
+          <h2>Meet the author</h2>
+          <p>Jenna Kamel is an author drawn to emotionally driven stories that explore love, loss, and human connection. Based in Egypt, she enjoys writing, reading, sports, art, and creating book-related content.</p>
+        </div>
+        <div class="author-photo-wrap">
+          <figure class="author-photo" id="authorPhoto">
+            <img src="Images/author.jpg" alt="Portrait of author Jenna Kamel" loading="eager">
+            <figcaption>Jenna Kamel</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="books">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">The collection</span>
+        <h2>Choose your edition</h2>
+        <p>Tap a book for the full story and a free first-chapter excerpt. Swipe a cover to peek at the back.</p>
+      </div>
+      <div class="grid" id="bookGrid"></div>
+    </div>
+  </section>
+
+  <section class="section alt" id="reviews">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Reader love</span>
+        <h2>Ratings &amp; Comments</h2>
+      </div>
+      <div class="rev-layout">
+        <div class="paper rev-summary">
+          <span class="tape" aria-hidden="true"></span>
+          <div class="avg" id="avgNum">0.0</div>
+          <div class="stars-lg" id="avgStars" aria-hidden="true"></div>
+          <div class="muted" id="avgCount">0 reviews</div>
+          <form id="reviewForm" class="rev-form" novalidate>
+            <label>Your rating</label>
+            <div class="star-input" id="starInput" role="radiogroup" aria-label="Rating">
+              <button type="button" data-v="1" aria-label="1 star">★</button>
+              <button type="button" data-v="2" aria-label="2 stars">★</button>
+              <button type="button" data-v="3" aria-label="3 stars">★</button>
+              <button type="button" data-v="4" aria-label="4 stars">★</button>
+              <button type="button" data-v="5" aria-label="5 stars">★</button>
+            </div>
+            <label for="rvName">Your name</label>
+            <input id="rvName" maxlength="40" placeholder="e.g. Name" required>
+            <label for="rvText">Your comment about The Reread</label>
+            <textarea id="rvText" rows="4" maxlength="600" placeholder="What did you think?" required></textarea>
+            <button class="btn primary" type="submit">Post review</button>
+          </form>
+        </div>
+        <div class="rev-list" id="reviewList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="connect">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Find Jenna elsewhere</span>
+        <h2>Reading &amp; social platforms</h2>
+      </div>
+      <div class="social-row" id="socialRow"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-in">
+    <span class="brand">Bookoloco</span>
+    <p>© <span id="yr"></span> Bookoloco · Home of <em>The Reread</em> by Jenna Kamel</p>
+    <div class="foot-links" id="footSocial"></div>
+  </div>
+</footer>
+
+<!-- Book detail modal -->
+<div class="modal" id="detailModal" aria-hidden="true">
+  <div class="sheet wide" role="dialog" aria-modal="true" aria-label="Book details">
+    <button class="x" data-act="close" aria-label="Close">×</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<!-- Cart & checkout modal -->
+<div class="modal" id="cartModal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Cart and checkout">
+    <button class="x" data-act="close" aria-label="Close">×</button>
+    <h3 class="m-title">Your cart</h3>
+    <div id="cartItems"></div>
+    <form id="checkoutForm" novalidate>
+      <div class="totals">
+        <div><span>Subtotal</span><strong id="subtotal">0 EGP</strong></div>
+        <small>Shipping is calculated at the end with the shipping company.</small>
+      </div>
+      <h4>Your details</h4>
+      <label for="cName">Full name</label>
+      <input id="cName" autocomplete="name" required>
+      <label for="cPhone">Phone number</label>
+      <input id="cPhone" type="tel" autocomplete="tel" required>
+      <div id="fAddr"><label for="cAddr">City &amp; address (for Paperback delivery)</label>
+      <textarea id="cAddr" rows="2"></textarea></div>
+      <div id="fEmail"><label for="cEmail">Email (for E-Book delivery)</label>
+      <input id="cEmail" type="email" autocomplete="email"></div>
+      <div id="fNote"><label for="cNote">Book dedication / signing note <span class="muted">(optional)</span></label>
+      <textarea id="cNote" rows="2" maxlength="200" placeholder="e.g. To Nour, happy reading!"></textarea></div>
+
+      <h4>Payment method</h4>
+      <div class="pay">
+        <label class="radio"><input type="radio" name="pay" value="cod" checked> <span>Cash on Delivery</span></label>
+        <label class="radio"><input type="radio" name="pay" value="instapay"> <span>InstaPay</span></label>
+      </div>
+      <div class="notice" id="instaBox" hidden>
+        <strong>Screenshot required.</strong> After paying via InstaPay, please send the payment screenshot on WhatsApp to confirm your order.
+        <button type="button" class="btn small" data-act="copy-wa">Copy WhatsApp Number (01055969718)</button>
+      </div>
+      <button class="btn primary full" type="submit" id="placeOrder">Send order on WhatsApp</button>
+      <p class="muted center">Your order opens in WhatsApp with everything pre-filled.</p>
+    </form>
+  </div>
+</div>
+
+<!-- Owner dashboard -->
+<div class="modal" id="adminModal" aria-hidden="true">
+  <div class="sheet wide" role="dialog" aria-modal="true" aria-label="Owner dashboard">
+    <button class="x" data-act="close" aria-label="Close">×</button>
+    <h3 class="m-title">Owner Dashboard</h3>
+    <div id="adminBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>
